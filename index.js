@@ -966,6 +966,19 @@ function mcpSummary(server) {
   };
 }
 
+/** Drop undefined values so the host's lossless-JSON check accepts the tool result. */
+function lossless(value) {
+  if (Array.isArray(value)) return value.map((item) => (item === undefined ? null : lossless(item)));
+  if (value !== null && typeof value === 'object') {
+    const clean = {};
+    for (const [key, child] of Object.entries(value)) {
+      if (child !== undefined) clean[key] = lossless(child);
+    }
+    return clean;
+  }
+  return value;
+}
+
 /** The tool description teaches the model the whole surface in one place. */
 const TOOL_DESCRIPTION = [
   'Manage agent skills and MCP servers across DSH, Claude Code, Codex, Cursor and the shared ~/.agents skills hub.',
@@ -1019,17 +1032,7 @@ function managerTool(paths) {
       query: { type: 'string', description: 'Full-text query for search_skills (at least 2 characters).' },
     },
   };
-  return {
-    name: 'mcp_skill_manager',
-    description: TOOL_DESCRIPTION,
-    parameters,
-    output: {
-      schema: { type: 'object' },
-      render: (_args, value) => [
-        { type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) },
-      ],
-    },
-    execute: async (args) => {
+  const execute = async (args) => {
       const action = typeof args?.action === 'string' ? args.action : '';
       const params = args !== null && typeof args === 'object' ? args : {};
       switch (action) {
@@ -1131,7 +1134,19 @@ function managerTool(paths) {
         default:
           throw new Error(`unknown action "${action}"; expected one of ${TOOL_ACTIONS.join(', ')}`);
       }
+  };
+
+  return {
+    name: 'mcp_skill_manager',
+    description: TOOL_DESCRIPTION,
+    parameters,
+    output: {
+      schema: { type: 'object' },
+      render: (_args, value) => [
+        { type: 'text', text: typeof value === 'string' ? value : JSON.stringify(value, null, 2) },
+      ],
     },
+    execute: async (args) => lossless(await execute(args)),
   };
 }
 

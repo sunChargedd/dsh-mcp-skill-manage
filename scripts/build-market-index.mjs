@@ -33,7 +33,11 @@ function option(name) {
   return value;
 }
 
-const repositoryUrl = 'https://github.com/sunChargedd/dsh-mcp-skill-manage';
+const repositoryUrl = (manifest.repository?.url ?? '').replace(/^git\+/, '').replace(/\.git$/, '');
+const repositoryPath = repositoryUrl.replace(/^https:\/\/github\.com\//, '');
+if (repositoryPath === repositoryUrl || !/^[^/]+\/[^/]+$/.test(repositoryPath)) {
+  throw new Error(`package.json repository must be a GitHub URL, got: ${repositoryUrl || '(missing)'}`);
+}
 const version = option('version') ?? manifest.version;
 if (!/^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/.test(version)) throw new Error(`invalid version: ${version}`);
 const sourceType = option('source') ?? 'git';
@@ -69,8 +73,8 @@ const index = {
         en: 'Sidebar page for skills and MCP servers across agent tools: CRUD, cross-tool symlink sharing, import/export, backups, MCP health checks.',
         zh: '侧边栏页面统一管理多工具 skill 与 MCP：增删改查、跨工具共享、导入导出、备份恢复、连接体检。',
       },
-      icon: 'https://raw.githubusercontent.com/sunChargedd/dsh-mcp-skill-manage/main/icon.svg',
-      author: 'sunChargedd',
+      icon: `https://raw.githubusercontent.com/${repositoryPath}/main/icon.svg`,
+      author: repositoryPath.split('/')[0],
       homepage: `${repositoryUrl}#readme`,
       repository: { url: repositoryUrl },
       metadata: {
@@ -97,4 +101,4 @@ const destination = join(root, 'market', 'index.json');
 await mkdir(dirname(destination), { recursive: true });
 await writeFile(destination, `${JSON.stringify(index, null, 2)}\n`, 'utf8');
 console.log(`market index written: market/index.json (v${version}, ${sourceType} source${sourceType === 'git' ? ` @ ${commit.slice(0, 12)}` : ''})`);
-console.log('raw URL: https://raw.githubusercontent.com/sunChargedd/dsh-mcp-skill-manage/main/market/index.json');
+console.log(`raw URL: https://raw.githubusercontent.com/${repositoryPath}/main/market/index.json`);

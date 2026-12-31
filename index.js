@@ -904,26 +904,58 @@ async function readJsonBody(req) {
 }
 
 /**
- * Answer requests that do not belong to the authenticated page.
- * Fails closed when the composition has no connection service.
+ * Answer requests that do not belong to the authenticated owner page.
+ * DSH 0.2 exposed `connection.requestRejection`; DSH 0.4 removed it and admits
+ * requests in WebServer (required by default), passing the Peer as the third
+ * handler argument. Fail closed when neither facility is available.
  */
-function rejected(ctx, req, res) {
+function rejected(ctx, req, res, peer) {
   const connection = ctx.get('connection');
   const requestRejection = connection?.requestRejection;
-  if (typeof requestRejection !== 'function') {
-    sendJson(res, 403, { ok: false, error: { code: 'untrusted', message: 'No connection service' } });
+  if (typeof requestRejection === 'function') {
+    const rejection = requestRejection.call(connection, req);
+    if (rejection === undefined) return false;
+    res.statusCode = rejection;
+    res.end();
     return true;
   }
-  const rejection = requestRejection.call(connection, req);
-  if (rejection === undefined) return false;
-  res.statusCode = rejection;
-  res.end();
+  if (typeof connection?.admit === 'function') {
+    if (peer?.principal?.kind === 'owner') return false;
+    sendJson(res, 403, { ok: false, error: { code: 'untrusted', message: 'Owner connection required' } });
+    return true;
+  }
+  sendJson(res, 403, { ok: false, error: { code: 'untrusted', message: 'No connection service' } });
   return true;
 }
 
 // ---------------------------------------------------------------------------
 // Tool
 // ---------------------------------------------------------------------------
+
+/** Strip values that JSON and DSH's lossless tool-output validator cannot carry. */
+function losslessJson(value) {
+  if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
+  if (typeof value === 'number') {
+    if (!Number.isFinite(value)) return null;
+    return Object.is(value, -0) ? 0 : value;
+  }
+  if (typeof value === 'bigint') return value.toString();
+  if (Array.isArray(value)) {
+    return value.map((item) => {
+      const converted = losslessJson(item);
+      return converted === undefined ? null : converted;
+    });
+  }
+  if (typeof value === 'object') {
+    const converted = {};
+    for (const [key, item] of Object.entries(value)) {
+      const next = losslessJson(item);
+      if (next !== undefined) converted[key] = next;
+    }
+    return converted;
+  }
+  return undefined;
+}
 
 /** Compact a skill for model consumption (drops frontmatter round-trip data). */
 function skillSummary(skill) {
@@ -1032,7 +1064,8 @@ function managerTool(paths) {
     execute: async (args) => {
       const action = typeof args?.action === 'string' ? args.action : '';
       const params = args !== null && typeof args === 'object' ? args : {};
-      switch (action) {
+      const value = await (async () => {
+        switch (action) {
         case 'overview': {
           const state = await buildState(paths, await loadSettings(paths));
           return {
@@ -1130,7 +1163,9 @@ function managerTool(paths) {
         }
         default:
           throw new Error(`unknown action "${action}"; expected one of ${TOOL_ACTIONS.join(', ')}`);
-      }
+        }
+      })();
+      return losslessJson(value);
     },
   };
 }
@@ -1157,7 +1192,7 @@ export const inject = ['webServer'];
  * Internals exported for the package's own integration test (`scripts/test-actions.mjs`).
  * Not part of the plugin API; no other module should read this.
  */
-export const __test = { buildState, managerTool, resolvePaths, runAction };
+export const __test = { buildState, managerTool, rejected, resolvePaths, runAction };
 
 /**
  * Register the data routes and the agent tool.
@@ -1193,8 +1228,8 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: ROUTE_STATE,
-        handler: async (req, res) => {
-          if (rejected(ctx, req, res)) return;
+        handler: async (req, res, peer) => {
+          if (rejected(ctx, req, res, peer)) return;
           if (req.method !== 'GET') {
             res.statusCode = 405;
             res.setHeader('allow', 'GET');
@@ -1217,8 +1252,8 @@ export function apply(ctx) {
       ctx.webServer.register({
         kind: 'exact',
         path: ROUTE_ACTION,
-        handler: async (req, res) => {
-          if (rejected(ctx, req, res)) return;
+        handler: async (req, res, peer) => {
+          if (rejected(ctx, req, res, peer)) return;
           if (req.method !== 'POST') {
             res.statusCode = 405;
             res.setHeader('allow', 'POST');

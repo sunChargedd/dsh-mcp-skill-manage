@@ -26,8 +26,9 @@ considered inappropriate in a professional setting.
 
 Community leaders are responsible for clarifying and enforcing these standards and may
 take appropriate corrective action. Instances of abusive, harassing, or otherwise
-unacceptable behavior may be reported to the maintainer at `sun@charged.asia`. All
-complaints will be reviewed and investigated promptly and fairly.
+unacceptable behavior may be reported privately to the maintainer of this maintained
+repository through GitHub ([@SoulZhou](https://github.com/SoulZhou)). All complaints will
+be reviewed and investigated promptly and fairly.
 
 This Code of Conduct is adapted from the
 [Contributor Covenant](https://www.contributor-covenant.org), version 2.1.

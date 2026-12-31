@@ -29,11 +29,11 @@
         "en": "Sidebar page for skills and MCP servers across agent tools: CRUD, cross-tool symlink sharing, import/export, backups, MCP health checks.",
         "zh": "侧边栏页面统一管理多工具 skill 与 MCP：增删改查、跨工具共享、导入导出、备份恢复、连接体检。"
       },
-      "icon": "https://raw.githubusercontent.com/sunChargedd/dsh-mcp-skill-manage/main/icon.svg",
-      "author": "sunChargedd",
-      "homepage": "https://github.com/sunChargedd/dsh-mcp-skill-manage#readme",
+      "icon": "https://raw.githubusercontent.com/SoulZhou/dsh-mcp-skill-manage/main/icon.svg",
+      "author": "SoulZhou",
+      "homepage": "https://github.com/SoulZhou/dsh-mcp-skill-manage#readme",
       "repository": {
-        "url": "https://github.com/sunChargedd/dsh-mcp-skill-manage"
+        "url": "https://github.com/SoulZhou/dsh-mcp-skill-manage"
       },
       "metadata": {
         "category": "tools",
@@ -49,13 +49,15 @@
       },
       "versions": [
         {
-          "version": "0.5.5",
-          "publishTimestamp": 1793074505,
+          "version": "0.5.8",
+          "publishTimestamp": 1798702328,
           "source": {
-            "type": "npm"
+            "type": "git",
+            "url": "https://github.com/SoulZhou/dsh-mcp-skill-manage",
+            "commit": "d7800e42c39d81c06ceef74441012644af6398d2"
           },
           "engines": {
-            "dsh": ">=0.2.1-rc.3 <0.3.0"
+            "dsh": ">=0.2.1-rc.3 <0.3.0 || >=0.4.0-0 <0.5.0-0"
           }
         }
       ]

@@ -11,6 +11,51 @@ then run `npm run bump:patch|minor|major` to cut a dated release section and upd
 
 ## [Unreleased]
 
+## [0.5.8] - 2026-12-31
+
+### Changed
+
+- `SoulZhou/dsh-mcp-skill-manage` is now the explicitly maintained distribution for
+  DSH 0.4.x. Repository homepage, issues, contribution/security/conduct contacts,
+  both READMEs, the Awesome listing template, the self-hosted market index author
+  and the release version now identify the maintained repository; fixes and
+  releases here no longer depend on upstream merging. Upstream authorship and
+  MIT copyright remain credited.
+- Documentation now describes the DSH 0.4 owner-Peer route authentication used by
+  the 0.5.7 fix, while retaining the legacy DSH 0.2 `connection.requestRejection`
+  path in the compatibility notes.
+
+## [0.5.7] - 2026-12-31
+
+### Fixed
+
+- The management page no longer fails with `No connection service` on DSH 0.4.
+  Web routes now use the admitted owner Peer supplied by WebServer (DSH 0.4
+  removed `connection.requestRejection`), while retaining the legacy rejection
+  path for DSH 0.2.
+- Regression coverage now verifies DSH 0.4 owner/guest route admission and the
+  legacy `requestRejection` behavior.
+
+## [0.5.6] - 2026-12-31
+
+### Fixed
+
+- `mcp_skill_manager` no longer returns `undefined` values from `list_mcp` / `list_skills`
+  (and other actions), which DSH 0.4 rejects with
+  `value is not lossless JSON`. Tool output now omits undefined object fields,
+  converts undefined array slots and non-finite numbers to `null`, normalizes `-0`
+  and serializes big integers as strings.
+- Regression tests now run every read-only `mcp_skill_manager` action through a
+  recursive lossless-JSON assertion.
+
+### Changed
+
+- This fork (`SoulZhou/dsh-mcp-skill-manage`) is maintained for DSH 0.4.x:
+  `engines.dsh` accepts both `0.2.x` and `0.4.x`, and the version is `0.5.6`.
+  It is not published to npm; the upstream npm package remains at `0.5.5`.
+- Package repository/homepage/bug links now point at the fork, and the market index
+  builder derives its repository, icon and raw index URLs from `package.json`.
+
 ## [0.5.5] - 2026-10-27
 
 ### Added

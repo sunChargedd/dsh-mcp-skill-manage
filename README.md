@@ -8,8 +8,8 @@
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](package.json)
-[![npm](https://img.shields.io/npm/v/dsh-mcp-skill-manage.svg)](https://www.npmjs.com/package/dsh-mcp-skill-manage)
-[![CI](https://github.com/sunChargedd/dsh-mcp-skill-manage/actions/workflows/ci.yml/badge.svg)](https://github.com/sunChargedd/dsh-mcp-skill-manage/actions/workflows/ci.yml)
+[![Maintained version](https://img.shields.io/badge/maintained%20version-0.5.8-brightgreen)](https://github.com/SoulZhou/dsh-mcp-skill-manage)
+[![CI](https://github.com/SoulZhou/dsh-mcp-skill-manage/actions/workflows/ci.yml/badge.svg)](https://github.com/SoulZhou/dsh-mcp-skill-manage/actions/workflows/ci.yml)
 [![DSH](https://img.shields.io/badge/DeepSeek%20Harness-plugin-4E7CF6)](https://github.com/deepseek-ai/deepseek-harness)
 
 **中文** | [English](README.en.md)
@@ -17,6 +17,8 @@
 </div>
 
 ---
+
+> **维护状态**：本仓库 [`SoulZhou/dsh-mcp-skill-manage`](https://github.com/SoulZhou/dsh-mcp-skill-manage) 是当前持续维护的发行版，后续修复、DSH 适配与发布均在此进行，不再依赖上游合并进度；上游仓库与原始作者仅作为历史来源与致谢保留。Issue、PR 与安全报告请提交到本仓库。
 
 ## 这是什么
 
@@ -99,18 +101,26 @@
 
 ## 安装
 
-### 从 npm 安装（推荐）
+### 从维护仓库安装（推荐）
 
-npm 包：[`dsh-mcp-skill-manage`](https://www.npmjs.com/package/dsh-mcp-skill-manage)（当前版本 `0.5.5`）。
+本仓库是面向 DSH 0.4.x 的持续维护版（源自上游 Fork）：[`SoulZhou/dsh-mcp-skill-manage`](https://github.com/SoulZhou/dsh-mcp-skill-manage)，当前版本 `0.5.8`。
 
-```text
-plugin_manager action=install_bundle target=dsh-mcp-skill-manage@0.5.5
-```
+> 上游 npm 的 `dsh-mcp-skill-manage@0.5.5` 是不兼容 0.4 的旧版本，也缺少本维护版修复的 `value is not lossless JSON` 问题；**本维护版尚未发布到 npm**。
 
-或使用 DSH CLI：
+直接克隆并注册到 DSH（重启或刷新页面后生效）：
 
 ```bash
-dsh plugin add dsh-mcp-skill-manage@0.5.5
+git clone https://github.com/SoulZhou/dsh-mcp-skill-manage.git
+```
+
+```text
+plugin_manager action=install_bundle target=<仓库绝对路径>
+```
+
+也可以在 **设置 → 插件 → Discover → 索引源** 中添加本维护版的自建市场索引：
+
+```text
+https://raw.githubusercontent.com/SoulZhou/dsh-mcp-skill-manage/main/market/index.json
 ```
 
 安装后刷新 Web 页面，左侧栏会出现插头图标「MCP 与技能」。入口 id 为 `mcp-skill-manager`。
@@ -140,15 +150,15 @@ plugin_manager action=install_bundle target=<仓库绝对路径>
 
 | | 要求 |
 | --- | --- |
-| **DSH** | **`>=0.2.1-rc.3 <0.3.0`**（开发与实机验证版本：DSH Desktop / `@deepseek-ai/dsh-app-boot` **0.2.1-rc.3**） |
+| **DSH** | **`>=0.2.1-rc.3 <0.3.0` 或 `>=0.4.0-0 <0.5.0-0`**。本维护版已在 **DSH Desktop 0.4.0-rc.2**（Windows）上实测 `mcp_skill_manager` 的 `overview`、`list_mcp`、`list_skills`；上游 0.5.5 的验证基线为 0.2.1-rc.3 |
 | **Node.js** | `>=20`（跟随 DSH 内置运行时；插件本身零 npm 依赖） |
-| **平台** | 实机验证 macOS；测试套件跨平台（CI 在 Linux 运行，不依赖 DSH 运行时） |
+| **平台** | 上游实机验证 macOS；测试套件跨平台，本维护版在 Windows 10（10.0.19045）+ Node 24.21.0 上全量通过 |
 
 - `package.json` 声明了 `engines.dsh`。DSH 在安装/启动前会做兼容性检查：版本不满足时会**阻止加载并给出提示**，而不是加载后崩溃。
 - 自建市场索引 `market/index.json` 的版本条目同样携带 `engines.dsh`，Discover 可据此展示兼容性。
-- 用到的 DSH 扩展点：`sidebar.panellist` / `main` 槽位、`ctx.locale`、`ctx.webServer.register`、`ctx.tools.register`、`profileContext`、`connection.requestRejection`。Host 侧在激活时会检查 `webServer.register` 是否存在，缺失时抛出明确错误。
-- 如果 DSH 提示不兼容：升级到 0.2.x 即可；确需在其它版本上试用，可在 Plugin Manager 里对精确版本授予豁免（`dsh plugin allow-version`），风险自负。
-- DSH 0.3 若调整上述扩展点，本插件会同步升级并更新此表；请勿在 0.3 上直接安装当前版本。
+- 用到的 DSH 扩展点：`sidebar.panellist` / `main` 槽位、`ctx.locale`、`ctx.webServer.register`、`ctx.tools.register`、`profileContext`；DSH 0.4 的 Web 路由使用 WebServer 注入的已认证 owner Peer 鉴权，DSH 0.2 保留 `connection.requestRejection` 旧路径。Host 侧在激活时会检查 `webServer.register` 是否存在，缺失时抛出明确错误。
+- 如果 DSH 提示不兼容：请升级到 0.2.x 或 0.4.x 的受支持范围；确需在其它版本上试用，可在 Plugin Manager 里对精确版本授予豁免（`dsh plugin allow-version`），风险自负。
+- DSH 0.5 若调整上述扩展点，本插件需要对应适配并更新此表；请勿在 0.5 上直接安装当前版本。
 
 ## 使用
 
@@ -201,7 +211,7 @@ plugin_manager action=install_bundle target=<仓库绝对路径>
 
 - 只操作 README 表格里列出的目录与文件，以及 `~/.dsh/.mcp-skill-manager/`（设置、导出、备份）。
 - 所有写操作：先备份 → 原子写入；文本配置只改目标条目，尽量保留其它内容。
-- 两条 Host 路由使用 `connection.requestRejection` 鉴权，未认证请求返回 401。
+- 两条 Host 路由在 DSH 0.4 使用 WebServer 注入的已认证 owner Peer 鉴权，未认证请求返回 401；DSH 0.2 保留 `connection.requestRejection` 旧路径。
 - 插件本身不向外发送任何数据；「测试连接」只会访问你为该 MCP server 配置的地址或命令。
 - 「市场」只在主动搜索/安装时访问 skills.sh、GitHub API/raw 与 MCP Registry；安装的是第三方内容，运行前请自行审查。
 - DSH 的 MCP 修改写入当前 profile 的 patch 文件，由 loader 监听热生效。
@@ -211,7 +221,7 @@ plugin_manager action=install_bundle target=<仓库绝对路径>
 要求 Node.js >= 20，无运行时依赖、无构建步骤。
 
 ```bash
-git clone https://github.com/sunChargedd/dsh-mcp-skill-manage.git
+git clone https://github.com/SoulZhou/dsh-mcp-skill-manage.git
 cd dsh-mcp-skill-manage
 npm test
 ```
@@ -266,4 +276,4 @@ npm test
 
 ## 许可证
 
-[MIT](LICENSE) © 2026 sunChargedd
+[MIT](LICENSE) © 2026 sunChargedd（原始作者）；SoulZhou 维护版

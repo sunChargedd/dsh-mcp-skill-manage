@@ -1,7 +1,7 @@
-url: https://github.com/sunChargedd/dsh-mcp-skill-manage
-name: sunChargedd/dsh-mcp-skill-manage
+url: https://github.com/SoulZhou/dsh-mcp-skill-manage
+name: SoulZhou/dsh-mcp-skill-manage
 category: tools
 description:
-  en: Manage skills and MCP servers across DSH, Claude Code, Codex, Cursor and other agent tools from one sidebar page.
-  zh: 在 DSH 侧边栏统一管理 DSH、Claude Code、Codex、Cursor 等 agent 工具的 skill 与 MCP 服务器。
-icon: https://raw.githubusercontent.com/sunChargedd/dsh-mcp-skill-manage/main/icon.svg
+  en: Manage skills and MCP servers across DSH, Claude Code, Codex, Cursor and other agent tools from one sidebar page (actively maintained for DSH 0.4.x).
+  zh: 在 DSH 侧边栏统一管理 DSH、Claude Code、Codex、Cursor 等 agent 工具的 skill 与 MCP 服务器（持续维护 DSH 0.4.x 适配）。
+icon: https://raw.githubusercontent.com/SoulZhou/dsh-mcp-skill-manage/main/icon.svg

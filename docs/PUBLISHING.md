@@ -1,5 +1,7 @@
 # 发布与上架 / Publishing & distribution
 
+> **本仓库状态（`SoulZhou/dsh-mcp-skill-manage`，2026-12-31）**：`SoulZhou/dsh-mcp-skill-manage` 是当前持续维护的发行版，维护版本为 `0.5.8`，面向 DSH 0.2.x / 0.4.x，**未发布到 npm**。当前采用 Git 源码安装或自建索引（`npm run market:build` 生成 pin 到当前提交的 `market/index.json`）。npm 上的 `dsh-mcp-skill-manage@0.5.5` 与 `sunChargedd` 仓库属于上游历史发布记录，不是本维护版的发布渠道。
+
 这个仓库有三条分发路径，按上手成本排序：
 
 | 方式 | 需要什么 | 用户怎么安装 | 出现在 DSH 默认市场（Discover） |
@@ -8,31 +10,33 @@
 | **GitHub-only 收录** | 仓库满足收录要求 + PR | 网站给出一条 `dsh plugin add` 命令 | 否（默认索引只收 npm 包） |
 | **npm 发布 + Awesome 索引** | npm 账号 + PR | Discover 里搜索一键安装 | 是 |
 
-> **当前状态**：**已发布到 npm** 的 `dsh-mcp-skill-manage@0.5.5`（https://www.npmjs.com/package/dsh-mcp-skill-manage），`private: false` + `publishConfig.access: public`，`engines.dsh` 已带上。自建索引已切到 `--source npm`。剩余步骤：仓库满 1 天后提交 Awesome PR（合并后进默认 Discover 市场）。
+> **上游当前状态（历史记录，不适用于本维护版）**：上游已发布到 npm 的 `dsh-mcp-skill-manage@0.5.5`（https://www.npmjs.com/package/dsh-mcp-skill-manage）是旧版本，不支持 DSH 0.4。本维护版不以上游 npm 包作为发布渠道。
 >
 > **发布注意（2FA）**：npm 账号开了 2FA 时，`npm publish` 需要 `--otp <6位码>`，或使用带 **Bypass 2FA** 的 granular token（本机曾用后者发布）。用 bypass token 发布时 npm 可能走 *staged publishing*：先产生 `0.0.0-stage` 占位版本，真实版本延迟几十秒到几分钟才出现在 registry，`npm view` 初始可能只看到占位版本，稍等再查即可（本次发布即为此情况，最终 `dist-tags.latest` 正确指向 `0.5.5`）。需要显式 stage/approve 时用 npm >= 11.15：`npm stage publish` → `npm stage list` → `npm stage approve <uuid> --otp <code>`（本机 npm 10 不支持 `npm stage`，可用 `npx npm@12`）。
 
 ---
 
-## 1. 自建索引（已可 npm source）
+## 1. 自建索引（本维护版当前使用 git source）
 
-仓库里能生成 format-1 的市场索引。**已发布 npm 后推荐 npm source**（安装走 registry，有正常版本更新）：
+本维护版尚未发布到 npm，使用 **git source**：索引把安装固定到同仓库的一个发布提交，不依赖上游 npm。只有将来以自有 npm 包名发布后，才考虑 `--source npm`。
+
+生成并提交索引（默认版本取 `package.json`、提交取当前 `HEAD`）：
 
 ```bash
-node scripts/build-market-index.mjs --source npm --version 0.5.5
+npm run market:build
 git add market/index.json && git commit -m "chore: refresh market index" && git push
 ```
 
-未发布 npm 时也可用 **git source**（固定 commit，不依赖 npm）：
+也可以显式指定发布提交：
 
 ```bash
-npm run market:build -- --version <version> --commit "$(git rev-parse 'v<version>^{commit}')"
+npm run market:build -- --version 0.5.8 --commit <完整 40 位提交 SHA>
 ```
 
 索引地址（用户加到 Settings → Plugins → Discover → Index sources）：
 
 ```text
-https://raw.githubusercontent.com/sunChargedd/dsh-mcp-skill-manage/main/market/index.json
+https://raw.githubusercontent.com/SoulZhou/dsh-mcp-skill-manage/main/market/index.json
 ```
 
 git source 的 `source.commit` 固定到发布 commit；npm source 只需版本号。每次发新版本后重新生成一次即可。生成脚本：`scripts/build-market-index.mjs`。
@@ -49,33 +53,35 @@ git source 的 `source.commit` 固定到发布 commit；npm source 只需版本�
 - 模板（放在本仓库 [market/awesome-plugin.yml](awesome-plugin.yml)，提交时复制到对方仓库）：
 
 ```yaml
-url: https://github.com/sunChargedd/dsh-mcp-skill-manage
-name: sunChargedd/dsh-mcp-skill-manage
+url: https://github.com/SoulZhou/dsh-mcp-skill-manage
+name: SoulZhou/dsh-mcp-skill-manage
 category: tools
 description:
-  en: Manage skills and MCP servers across DSH, Claude Code, Codex, Cursor and other agent tools from one sidebar page.
-  zh: 在 DSH 侧边栏统一管理 DSH、Claude Code、Codex、Cursor 等 agent 工具的 skill 与 MCP 服务器。
-icon: https://raw.githubusercontent.com/sunChargedd/dsh-mcp-skill-manage/main/icon.svg
+  en: Manage skills and MCP servers across DSH, Claude Code, Codex, Cursor and other agent tools from one sidebar page (actively maintained for DSH 0.4.x).
+  zh: 在 DSH 侧边栏统一管理 DSH、Claude Code、Codex、Cursor 等 agent 工具的 skill 与 MCP 服务器（持续维护 DSH 0.4.x 适配）。
+icon: https://raw.githubusercontent.com/SoulZhou/dsh-mcp-skill-manage/main/icon.svg
 ```
 
-PR 流程：
+面向本维护版的 PR 流程：
 
 ```bash
 git clone https://github.com/<你的账号>/awesome-dsh-plugin.git
 cd awesome-dsh-plugin
-cp <本仓库>/market/awesome-plugin.yml data/plugins/sunChargedd__dsh-mcp-skill-manage.yml
-git checkout -b add/sunchargedd-dsh-mcp-skill-manage
-git add data/plugins && git commit -m "Add sunChargedd/dsh-mcp-skill-manage"
+cp <本仓库>/market/awesome-plugin.yml data/plugins/SoulZhou__dsh-mcp-skill-manage.yml
+git checkout -b add/soulzhou-dsh-mcp-skill-manage
+git add data/plugins && git commit -m "Add SoulZhou/dsh-mcp-skill-manage"
 git push origin HEAD   # 然后在 GitHub 上开 PR
 ```
 
 合并后：网站与列表自动更新；默认 Discover 索引只会在 npm 上有已发布版本时收录它（见下一节）。
 
-## 3. npm 发布（进入默认市场）
+## 3. npm 发布（上游历史流程，不适用于当前维护版）
+
+> 以下保留上游原始发布记录，供了解默认市场流程；本维护版尚未发布到 npm，也不要以 `dsh-mcp-skill-manage` 名称直接 `npm publish`（该名称由上游维护）。如果将来由 SoulZhou 发布到自有 npm 包名，需要另行更新包名、仓库元数据与 Trusted Publisher 配置。
 
 ### 3.1 包名与需要同步的三个位置
 
-包名已确定为 `dsh-mcp-skill-manage`（npm 上可用）。改名前约定的规则仍然成立：下面三处必须完全一致，否则 loader 解析不到——
+上游原包名为 `dsh-mcp-skill-manage`。改名前约定的规则仍然成立：下面三处必须完全一致，否则 loader 解析不到——
 
 1. `package.json` 的 `"name"`
 2. `client.js` 顶部 `window.__ModuleLoader__.load({ id: '...' })` 的 id
@@ -144,7 +150,8 @@ Awesome DSH Plugin 的索引生成器会读取 npm 上已发布的版本。完�
 - [ ] 仓库 topic 含 `dsh-plugin`
 - [ ] `package.json` 有 `dsh.bundle.patch`
 - [ ] `package.json` 的 `engines.dsh` 与 README 兼容性表一致（市场索引会带上它）
+- [x] 仓库 homepage / issues / 双语文档 / Awesome 模板 / 自建索引指向 `SoulZhou/dsh-mcp-skill-manage`
 - [ ] 仓库满 1 天后提 Awesome PR
-- [ ] npm 包名可用并已 `npm publish`
-- [ ] Release 自动生成
-- [ ] 自建索引 commit 已更新（可选）
+- [ ] （如未来发布到自有 npm 包名）包名可用并已 `npm publish`
+- [ ] Release 自动生成（`vX.Y.Z` tag）
+- [ ] 自建索引 commit 已更新（每次发布必做）

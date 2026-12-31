@@ -1,7 +1,9 @@
 # Contributing to dsh-mcp-skill-manage
 
 Thanks for taking the time to contribute! This project is a zero-dependency DSH Web
-plugin, so setup is deliberately small.
+plugin, so setup is deliberately small. The actively maintained repository is
+[`SoulZhou/dsh-mcp-skill-manage`](https://github.com/SoulZhou/dsh-mcp-skill-manage);
+please open issues and pull requests there rather than upstream.
 
 ## Ways to contribute
 
@@ -17,7 +19,7 @@ Requirements: Node.js >= 20, and a DSH installation whose profile you can instal
 into.
 
 ```bash
-git clone https://github.com/sunChargedd/dsh-mcp-skill-manage.git
+git clone https://github.com/SoulZhou/dsh-mcp-skill-manage.git
 cd dsh-mcp-skill-manage
 npm test
 ```
@@ -100,6 +102,7 @@ This project follows [Semantic Versioning](https://semver.org/) and
 
 ## Pull requests
 
+- Target the `main` branch of [`SoulZhou/dsh-mcp-skill-manage`](https://github.com/SoulZhou/dsh-mcp-skill-manage); upstream is kept only as historical attribution.
 - One logical change per PR; describe the user-visible effect and how you verified it.
 - `npm test` must pass.
 - Update `CHANGELOG.md` (and README when behavior or supported tools change).
